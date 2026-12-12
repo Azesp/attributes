@@ -18,6 +18,16 @@ cd "$work/build"
 printf '<configuration><packageSources><clear/><add key="empty" value="%s"/></packageSources></configuration>' "$work/empty" > NuGet.Config
 dotnet restore --configfile NuGet.Config
 dotnet pack --no-restore -c Release -o "$work/feed"
+mkdir "$work/repeat" "$work/second-feed"
+cp *.cs *.csproj NuGet.Config "$work/repeat/"
+(
+  cd "$work/repeat"
+  dotnet restore --configfile NuGet.Config
+  dotnet pack --no-restore -c Release -o "$work/second-feed"
+)
+sha256sum "$work/feed/"*.nupkg "$work/second-feed/"*.nupkg
+for f in "$work/feed/"*.nupkg "$work/second-feed/"*.nupkg; do unzip -p "$f" "*.dll" | sha256sum; done
+cmp "$work/feed/"*.nupkg "$work/second-feed/"*.nupkg
 python3 - "$work/feed/Azesp.Attributes.0.1.0-local.nupkg" <<'PY'
 import sys,zipfile,xml.etree.ElementTree as ET
 with zipfile.ZipFile(sys.argv[1]) as z:
@@ -32,3 +42,17 @@ XML
 printf '<configuration><packageSources><clear/><add key="local" value="%s"/></packageSources></configuration>' "$work/feed" > NuGet.Config
 dotnet restore --configfile NuGet.Config
 dotnet run --no-restore -c Release
+cat > Rejected.cs <<'CS'
+using Azesp.Attributes;
+[BindingAlias("bad")] class WrongAliasTarget { }
+[Sensitive] class WrongMarkerTarget { }
+class Duplicate { [Sensitive, Sensitive] public int Value { get; set; } }
+CS
+if dotnet build --no-restore -c Release --no-incremental -clp:ErrorsOnly > negative.log; then
+  echo "Invalid attribute usage compiled" >&2
+  exit 1
+fi
+cat negative.log
+grep -q 'Rejected.cs(2,.*error CS0592:' negative.log
+grep -q 'Rejected.cs(3,.*error CS0592:' negative.log
+grep -q 'Rejected.cs(4,.*error CS0579:' negative.log
