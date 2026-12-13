@@ -18,8 +18,9 @@ jobs:
           trap 'rm -rf "$dir"' EXIT
           cd "$dir"
           mkdir -p src/Azesp.Attributes tests
-          for path in src/Azesp.Attributes/Azesp.Attributes.csproj src/Azesp.Attributes/Attributes.cs tests/Program.cs tests/check.sh; do
+          for path in validate-solutions.py Azesp.Attributes.sln Azesp.Attributes.slnx tests/Azesp.Attributes.Tests.csproj src/Azesp.Attributes/Azesp.Attributes.csproj src/Azesp.Attributes/Attributes.cs tests/Program.cs tests/check.sh; do
             curl -fsSL --proto '=https' --proto-redir '=https' "https://raw.githubusercontent.com/Azesp/attributes/$HEAD_SHA/$path" -o "$path"
           done
           curl -fsSL --retry 2 --max-time 120 --proto '=https' --proto-redir '=https' https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz -o sdk.tar.gz
+          python3 validate-solutions.py Azesp.*.sln
           bash tests/check.sh sdk.tar.gz

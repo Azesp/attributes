@@ -13,7 +13,20 @@ echo "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310  LICENSE.
 echo "a23b002c46aefb09cc66525318ccb6db0023f1cee96c35918a13bdb0242b6896  ThirdPartyNotices.txt" | sha256sum -c
 dotnet() { env -i HOME="$work" PATH=/usr/bin:/bin DOTNET_ROOT="$work/sdk" DOTNET_CLI_HOME="$work" NUGET_PACKAGES="$work/cache" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1 "$work/sdk/dotnet" "$@"; }
 test "$(dotnet --version)" = 10.0.405
-cp "$root/src/Azesp.Attributes/"* "$work/build/"
+# Exercise both formats against an empty source before the independent probes.
+(
+  cd "$root"
+  printf '<configuration><packageSources><clear/></packageSources></configuration>' > "$work/offline.config"
+  for solution in Azesp.Attributes.sln Azesp.Attributes.slnx; do
+    dotnet restore "$solution" -m:1 --configfile "$work/offline.config"
+    for configuration in Debug Release; do
+      dotnet build "$solution" -m:1 -c "$configuration" --no-incremental --no-restore
+      dotnet test "$solution" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
+      grep -Fq 'Passed Azesp.Attributes.Tests assertions' "$work/assertions.log"
+    done
+  done
+)
+cp "$root/src/Azesp.Attributes/"*.cs "$root/src/Azesp.Attributes/"*.csproj "$work/build/"
 cd "$work/build"
 printf '<configuration><packageSources><clear/><add key="empty" value="%s"/></packageSources></configuration>' "$work/empty" > NuGet.Config
 dotnet restore --configfile NuGet.Config
