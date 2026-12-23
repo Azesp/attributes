@@ -18,11 +18,11 @@ jobs:
   quality:
     uses: Azesp/devops/.github/workflows/dotnet-quality.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
     with:
-      solution: Azesp.Attributes.sln
+      solution: src/Azesp.Attributes/Azesp.Attributes.csproj
   coverage:
     uses: Azesp/devops/.github/workflows/dotnet-coverage.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
     with:
-      project: tests/Azesp.Attributes.Tests/Azesp.Attributes.Tests.csproj
+      project: tests/Azesp.Attributes.Tests.csproj
   dependency-security:
     uses: Azesp/devops/.github/workflows/dotnet-security.yml@f168baa1eb4cbe196dab2c9c6fddeeb79c112d48
     with:

@@ -11,4 +11,16 @@
   <ItemGroup>
     <ProjectReference Include="../src/Azesp.Attributes/Azesp.Attributes.csproj" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(OfflineProof)' != 'true'">
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OfflineProof)' != 'true'">
+    <Compile Remove="Program.cs" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
+    <PackageReference Include="coverlet.MTP" Version="10.1.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(OfflineProof)' == 'true'">
+    <Compile Remove="ContractTests.cs" />
+  </ItemGroup>
 </Project>

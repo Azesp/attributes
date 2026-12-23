@@ -18,11 +18,11 @@ test "$(dotnet --version)" = 10.0.405
   cd "$root"
   printf '<configuration><packageSources><clear/></packageSources></configuration>' > "$work/offline.config"
   for solution in Azesp.Attributes.sln Azesp.Attributes.slnx; do
-    dotnet restore "$solution" -m:1 --configfile "$work/offline.config"
+    dotnet restore "$solution" -p:OfflineProof=true -m:1 --configfile "$work/offline.config"
     for configuration in Debug Release; do
-      dotnet build "$solution" -m:1 -c "$configuration" --no-incremental --no-restore
-      dotnet test "$solution" -m:1 -c "$configuration" --no-build --no-restore | tee "$work/assertions.log"
-      grep -Fq 'Passed Azesp.Attributes.Tests assertions' "$work/assertions.log"
+      dotnet build "$solution" -p:OfflineProof=true -m:1 -c "$configuration" --no-incremental --no-restore
+      # Independent empty-feed package probe. Native test discovery runs in the quality workflow.
+      dotnet "$root/tests/bin/$configuration/net10.0/Azesp.Attributes.Tests.dll"
     done
   done
 )
