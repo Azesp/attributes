@@ -13,3 +13,11 @@ Codex review follow-up for SOL-03 on #3. Recheck current CI and request independ
 ## SOL-05/06/07 review corrections
 
 Codex interactive, issue #3. Regression coverage updated. Recheck CI and obtain fresh independent review on the new head.
+
+## Quality continuation #5
+
+Codex now owns Kiro’s existing kiro/12-quality-fixes branch. Preserve the signed-SDK offline package checks and the separate native xUnit v3 workflow. Verify both contract and coverage evidence. No public API or production dependency change. An empty assembly cannot supply executable coverage and needs governance disposition before acceptance.
+
+## Reporting #5
+
+Continue Kiro implementation on the existing branch. Keep empty-feed package validation independent of discoverable xUnit tests and use established reporting pins.

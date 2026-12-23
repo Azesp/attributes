@@ -17,3 +17,11 @@ Public same-repository PRs and main pushes only. Fork, unavailable head, private
 ## SOL-05/06/07 review corrections
 
 Codex interactive, issue #3. Reject unsupported SLNX attributes, nested projects, folder nesting and configuration overrides. Retain explicit Debug and Release Any CPU mappings in SLN and SDK defaults in SLNX. Validate tar inventory, Git object IDs, entry types and executable flags before executing any repository code. Reject unexpected or missing paths and compare the materialized tree. Canonical sources live in Azesp/azesp-governance under scripts/library-solutions. Run python3 scripts/check-solution-copies.py /path/to/sibling-checkouts from governance to detect drift.
+
+## Quality continuation #5
+
+Codex now owns Kiro’s existing kiro/12-quality-fixes branch. Preserve the signed-SDK offline package checks and the separate native xUnit v3 workflow. Verify both contract and coverage evidence. No public API or production dependency change. An empty assembly cannot supply executable coverage and needs governance disposition before acceptance.
+
+## Reporting #5
+
+Codex interactive. Solution omission check and shell syntax passed. Verify exact-head CI and downloads before acceptance. Independent review required. Do not adopt new reporting pins until reviewed upstream.
